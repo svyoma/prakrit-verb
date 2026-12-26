@@ -1,18 +1,20 @@
 [package]
-name = "prakrit-verb-cli"
-version = "1.0.0"
+name = "prakrit-verb"
+version = "2.0.0"
 edition = "2021"
-description = "Prakrit verb conjugation generator CLI tool"
+description = "Prakrit verb conjugation generator (Maharastri, Shauraseni, Magadhi)"
 authors = ["Vyom A. Shah"]
 license = "MIT"
+rust-version = "1.82"
+repository = "https://github.com/svyoma/prakrit-verb"
+readme = "README.md"
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-csv = "1.3"
-thiserror = "2.0"
-rand = "0.8"
 
-[dev-dependencies]
-tempfile = "3.10"
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

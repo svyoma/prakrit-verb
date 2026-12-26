@@ -1,290 +1,187 @@
-# Prakrit Verb Conjugation CLI
+# prakrit-verb
 
-A fast, cross-platform command-line tool for generating Prakrit verb conjugations across multiple dialects, tenses, and voices.
+A command-line conjugator for Prakrit verb roots, written in Rust.
 
-> Ported from Python to Rust for improved performance and ease of distribution.
+- Present, past, future and imperative
+- Maharastri, Shauraseni and Magadhi
+- Active and passive
+- Input in Harvard-Kyoto or Devanagari; output in either or both
+- Table, JSON or CSV output; one root or many
 
-## Features
+It works from grammar rules alone. It contains no dictionary or root list, needs
+no network access, and does not check that a root exists.
 
-- **4 Tenses/Moods**: Present, Past, Future, Imperative
-- **3 Dialects**: Maharashtri, Shauraseni, Magadhi
-- **2 Voices**: Active, Passive
-- **2 Encodings**: Harvard-Kyoto (HK) and SLP1
-- **Multiple Output Formats**: Table (human-readable), JSON, CSV
-- **Batch Processing**: Process hundreds of verbs with flexible combination options
-- **Interactive Mode**: REPL for quick conjugation lookups
+## Install
 
-## Installation
-
-### Pre-built Binaries
-
-Download the latest release for your platform from the [Releases](../../releases) page.
-
-### Building from Source
-
-#### Prerequisites
-
-- Rust 1.70+ ([install from rustup.rs](https://rustup.rs))
-- On Windows: Visual Studio Build Tools with "C++ build tools" workload
-
-#### Build Commands
+You need a Rust toolchain ([rustup.rs](https://rustup.rs)), 1.82 or later.
 
 ```bash
-# Clone the repository
-git clone https://github.com/svyoma/prakrit-verb-cli.git
-cd prakrit-verb-cli
-
-# Build release version (recommended)
-cargo build --release
-
-# The binary will be at: target/release/prakrit-verb-cli
+git clone https://github.com/svyoma/prakrit-verb.git
+cd prakrit-verb
+cargo install --path .
 ```
 
-## Quick Start
-
-```bash
-# Conjugate a verb (defaults: present tense, Maharashtri dialect, active voice)
-prakrit-verb-cli conjugate gam
-
-# Specify tense and dialect
-prakrit-verb-cli conjugate gam --tense future --dialect magadhi
-
-# Output as JSON
-prakrit-verb-cli conjugate gam --format json
-
-# Start interactive mode
-prakrit-verb-cli interactive
-```
+Or run `cargo build --release` and use `target/release/prakrit-verb`.
 
 ## Usage
 
-### Single Verb Conjugation
+```console
+$ prakrit-verb gam
+gam (stem gam) | present, active, maharastri
+  third person singular
+    gama_i, gamae, game_i
+    गमइ, गमए, गमेइ
+  third person plural
+    gamanti, gamante, gama_ire, gamenti, gaminti, gamente, gaminte, game_ire
+    गमन्ति, गमन्ते, गमइरे, गमेन्ति, गमिन्ति, गमेन्ते, गमिन्ते, गमेइरे
+  second person singular
+    gamasi, gamase, gamesi
+    गमसि, गमसे, गमेसि
+  second person plural
+    gamaha, gama_itthA, gameha, game_itthA
+    गमह, गमइत्था, गमेह, गमेइत्था
+  first person singular
+    gamami, gamAmi, gamemi
+    गममि, गमामि, गमेमि
+  first person plural
+    gamamo, gamAmo, gamemo, gamimo, gamamu, gamAmu, gamemu, gamimu, gamama, gamAma, gamema, gamima
+    गममो, गमामो, गमेमो, गमिमो, गममु, गमामु, गमेमु, गमिमु, गमम, गमाम, गमेम, गमिम
+```
+
+`_` in Harvard-Kyoto marks two vowels that stay separate: `gama_i` is गमइ,
+whereas `gamai` would be गमै.
+
+Choose the tense, dialect, voice and script:
+
+```console
+$ prakrit-verb kar -t future -d magadhi -s hk
+kar (stem kar) | future, active, magadhi
+  third person singular
+    karihi_di, karihide, karehi_di, karehide
+  third person plural
+    karihinti, karihinte, karihi_ire, karehinti, karehinte, karehi_ire
+  second person singular
+    karihizi, karihize, karehizi, karehize
+  second person plural
+    karihitthA, karihiha, karehitthA, karehiha
+  first person singular
+    karihimi, karihAmi, karissaM, karissAmi, karehimi, karehAmi, karessaM, karessAmi
+  first person plural
+    karihimo, karihimu, karihima, karihAmo, karihAmu, karihAma, karissAmo, karissAmu, karissAma, karihissA, karihitthA, karehimo, karehimu, karehima, karehAmo, karehAmu, karehAma, karessAmo, karessAmu, karessAma, karehissA, karehitthA
+```
+
+The past tense has one set of forms for every person and number:
+
+```console
+$ prakrit-verb gam -t past --format csv
+verb_root,tense,voice,dialect,person,number,forms,devanagari
+gam,past,active,maharastri,all,all,gamIa,गमीअ
+```
+
+### Roots in i or u
+
+A final `i`/`I` becomes `e`, and `u`/`U` becomes `o`, before the endings are
+added. The grammar allows exceptions; `--keep-final-vowel` (`-k`) leaves the
+root unchanged.
+
+```console
+$ prakrit-verb nI -t past --voice passive
+nI (stem ne) | past, passive, maharastri
+  all persons and numbers
+    neijjasI, neIasI, neijjahI, neIahI, nehijja, nehIa
+    नेइज्जसी, नेईअसी, नेइज्जही, नेईअही, नेहिज्ज, नेहीअ
+
+$ prakrit-verb nI -t past -k -s hk
+nI (stem nI) | past, active, maharastri
+  all persons and numbers
+    nIsI, nIhI, nIhIa
+```
+
+### Many roots
+
+Roots can be arguments, lines of a file (`-i`), or lines of standard input.
+Blank lines and lines starting with `#` are skipped. `batch` and `conjugate` are
+accepted as optional subcommand names.
 
 ```bash
-# Basic usage
-prakrit-verb-cli conjugate <VERB>
-
-# With options
-prakrit-verb-cli conjugate gam --tense present --dialect shauraseni --voice passive
-
-# Save output to file
-prakrit-verb-cli conjugate gam --format json --output result.json
+prakrit-verb gam kar has -t present,future
+prakrit-verb -i examples/verbs.txt --all --format csv -o verbs.csv
+cat roots.txt | prakrit-verb --all-dialects --json
 ```
 
-#### Options for `conjugate`
+| Option | Values | Default |
+|---|---|---|
+| `-t`, `--tense` | `present`, `past`, `future`, `imperative` | `present` |
+| `-d`, `--dialect` | `maharastri`, `shauraseni`, `magadhi` | `maharastri` |
+| `--voice` | `active`, `passive` | `active` |
+| `-a`, `--all` | every tense, dialect and voice (`--all-tenses`, `--all-dialects`, `--all-voices` for one axis) | |
+| `-f`, `--format` | `table`, `json`, `csv` (`--json` is short for `-f json`) | `table` |
+| `-s`, `--script` | `hk`, `devanagari`, `both` | `both` |
+| `-i`, `--input` | file of roots | |
+| `-o`, `--output` | output file | standard output |
+| `-k`, `--keep-final-vowel` | | off |
 
-| Option | Short | Values | Default | Description |
-|--------|-------|--------|---------|-------------|
-| `--tense` | `-t` | `present`, `past`, `future`, `imperative` | `present` | Tense/mood to conjugate |
-| `--dialect` | `-d` | `maharastri`, `shauraseni`, `magadhi` | `maharastri` | Prakrit dialect |
-| `--voice` | | `active`, `passive` | `active` | Grammatical voice |
-| `--format` | `-f` | `table`, `json`, `csv` | `table` | Output format |
-| `--encoding` | `-e` | `hk`, `slp1` | `slp1` | Output encoding |
-| `--output` | `-o` | `PATH` | stdout | Output file path |
+`-t`, `-d` and `--voice` can be repeated or given a comma-separated list.
 
-### Batch Processing
+JSON output is `{"results": [...], "errors": [...]}`. The exit status is 0 on
+success, 1 if any root was rejected (the others are still printed), and 2 for
+usage or file errors.
 
-Process multiple verbs from a text file with flexible combination options.
+`prakrit-verb interactive` reads roots at a prompt, for example
+`bhU future magadhi passive`.
 
-#### Input File Format
+## As a library
 
-Create a text file with one verb root per line:
+```rust
+use prakrit_verb::{conjugate, Dialect, Options, Tense, Voice};
 
-```text
-# verbs.txt - Comments start with #
-gam
-bhU
-kar
-nI
-pucch
+let p = conjugate("gam", Tense::Present, Voice::Active, Dialect::Maharastri, Options::default())?;
+assert_eq!(p.forms[0].hk, ["gama_i", "gamae", "game_i"]);
 ```
 
-#### Basic Batch Commands
+## Behaviour carried over from the Python original
+
+The rules follow the earlier Python web application exactly, including some
+output that a grammarian may want to review:
+
+- Before `nti`, `nte` and `ntu`, a stem ending in a long or `e`/`o` vowel also
+  gets a form with `i` or `u` added after it, for example `bhointu` beside
+  `bhontu`.
+- In the passive past of a vowel-final root, the `hIa` forms come out as
+  `...hijja` and `...hIa` without a passive marker before the `h`.
+
+## Changes from 1.x
+
+- Output is deterministic. The random 1-in-20 exception for `i`/`u` roots is now
+  the `--keep-final-vowel` flag.
+- Devanagari input and output were added. `--encoding hk|slp1` was removed: it
+  did not convert anything.
+- The binary is named `prakrit-verb`.
+
+`bhUta-kAla/` and `vartamAna-kAla/` hold early single-tense prototypes. They are
+not part of the build.
+
+## Development
 
 ```bash
-# Process with defaults (present, maharastri, active)
-prakrit-verb-cli batch -i verbs.txt -o results.json
-
-# Output as CSV
-prakrit-verb-cli batch -i verbs.txt -o results.csv --format csv
+cargo test
+cargo clippy --all-targets
 ```
 
-#### Selecting Specific Combinations
+## Licence and attribution
 
-```bash
-# Multiple tenses
-prakrit-verb-cli batch -i verbs.txt -o out.json \
-  --tenses present --tenses future
+MIT. You are free to use, modify and redistribute this software, including
+commercially, provided the copyright and licence notice in [LICENSE](LICENSE) is
+kept with it.
 
-# Multiple dialects
-prakrit-verb-cli batch -i verbs.txt -o out.json \
-  --dialects maharastri --dialects magadhi
+To credit it:
 
-# Multiple voices
-prakrit-verb-cli batch -i verbs.txt -o out.json \
-  --voices active --voices passive
+> prakrit-verb by Vyom A. Shah, https://github.com/svyoma
 
-# Combined: 2 tenses x 2 dialects x 2 voices = 8 conjugations per verb
-prakrit-verb-cli batch -i verbs.txt -o out.json \
-  --tenses present --tenses past \
-  --dialects maharastri --dialects shauraseni \
-  --voices active --voices passive
-```
-
-#### "All" Flags
-
-```bash
-# All tenses (present, past, future, imperative)
-prakrit-verb-cli batch -i verbs.txt -o out.json --all-tenses
-
-# All dialects (maharastri, shauraseni, magadhi)
-prakrit-verb-cli batch -i verbs.txt -o out.json --all-dialects
-
-# All voices (active, passive)
-prakrit-verb-cli batch -i verbs.txt -o out.json --all-voices
-
-# Everything: 4 tenses x 3 dialects x 2 voices = 24 conjugations per verb
-prakrit-verb-cli batch -i verbs.txt -o out.json --all
-```
-
-#### Options for `batch`
-
-| Option | Short | Values | Default | Description |
-|--------|-------|--------|---------|-------------|
-| `--input` | `-i` | `PATH` | required | Input file with verb roots |
-| `--output` | `-o` | `PATH` | required | Output file path |
-| `--format` | `-f` | `json`, `csv` | `json` | Output format |
-| `--encoding` | | `hk`, `slp1` | `slp1` | Output encoding |
-| `--tenses` | | `present`, `past`, `future`, `imperative` | `present` | Tenses to generate (repeatable) |
-| `--dialects` | | `maharastri`, `shauraseni`, `magadhi` | `maharastri` | Dialects to generate (repeatable) |
-| `--voices` | | `active`, `passive` | `active` | Voices to generate (repeatable) |
-| `--all-tenses` | | | `false` | Generate all 4 tenses |
-| `--all-dialects` | | | `false` | Generate all 3 dialects |
-| `--all-voices` | | | `false` | Generate both voices |
-| `--all` | | | `false` | Generate all combinations |
-
-### Interactive Mode
-
-```bash
-prakrit-verb-cli interactive
-```
-
-In interactive mode, enter verbs with optional parameters:
-
-```
-> gam
-> gam present maharastri active
-> bhU future magadhi passive
-> help
-> quit
-```
-
-## Output Formats
-
-### Table (Default)
-
-Human-readable format for terminal display:
-
-```
-Verb Root: gam
-Tense: present
-Mood: indicative
-Voice: active
-Dialect: maharastri
-
-Person               Singular                                 Plural
-----------------------------------------------------------------------------------------------------
-Third Person         gama_i, gamae, game_i                    gamanti, gamante, gama_ire...
-Second Person        gamasi, gamase, gamesi                   gamaha, gama_itthA...
-First Person         gamami, gamAmi, gamemi                   gamamo, gamAmo, gamemo...
-```
-
-### JSON
-
-```json
-{
-  "verb_root": "gam",
-  "tense": "present",
-  "mood": "indicative",
-  "voice": "active",
-  "dialect": "maharastri",
-  "forms": {
-    "third_singular": ["gama_i", "gamae", "game_i"],
-    "third_plural": ["gamanti", "gamante", "gama_ire"],
-    "second_singular": ["gamasi", "gamase", "gamesi"],
-    "second_plural": ["gamaha", "gama_itthA"],
-    "first_singular": ["gamami", "gamAmi", "gamemi"],
-    "first_plural": ["gamamo", "gamAmo", "gamemo", "gamimo"]
-  }
-}
-```
-
-### CSV
-
-```csv
-verb_root,tense,mood,voice,dialect,person,number,forms
-gam,present,indicative,active,maharastri,third,singular,"gama_i, gamae, game_i"
-gam,present,indicative,active,maharastri,third,plural,"gamanti, gamante, gama_ire"
-```
-
-## Encoding Notes
-
-The tool supports two romanization schemes:
-
-- **SLP1** (default): A lossless ASCII encoding for Sanskrit/Prakrit
-- **Harvard-Kyoto (HK)**: A widely-used ASCII encoding
-
-For the characters used in Prakrit verb conjugation, both encodings are nearly identical. The main conventions:
-
-| Character | SLP1 | HK |
-|-----------|------|-----|
-| Long A | A | A |
-| Long I | I | I |
-| Long U | U | U |
-| Anusvara | M | M |
-
-## Project Structure
-
-```
-prakrit-verb-cli/
-├── Cargo.toml           # Rust package manifest
-├── README.md
-├── examples/
-│   └── verbs.txt        # Sample verb list
-└── src/
-    ├── main.rs          # Entry point, CLI orchestration
-    ├── lib.rs           # Library exports
-    ├── cli.rs           # Clap argument definitions
-    ├── models.rs        # Data structures
-    ├── error.rs         # Error types
-    ├── encoding.rs      # HK/SLP1 conversion
-    ├── conjugation/
-    │   ├── mod.rs       # Conjugation dispatcher
-    │   ├── present.rs   # Present tense logic
-    │   ├── past.rs      # Past tense logic
-    │   ├── future.rs    # Future tense logic
-    │   └── affixes.rs   # Dialect-specific affix tables
-    └── io/
-        ├── mod.rs       # I/O module
-        ├── batch.rs     # Batch processing
-        ├── csv_writer.rs
-        └── json_writer.rs
-```
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit issues and pull requests.
-
-## License
-
-MIT License - see [LICENSE](LICENSE) file for details.
-
-## Credits
-
-- Original Python implementation by **Vyom A. Shah** ([@svyoma](https://github.com/svyoma))
-- Rust port preserves all conjugation logic from the original
+The Devanagari and Harvard-Kyoto conventions follow
+[Aksharamukha](https://github.com/virtualvinodh/aksharamukha) by Vinodh Rajan.
 
 ## References
 
 - Pischel, R. (1900). *Grammatik der Prakrit-Sprachen*
-- Woolner, A.C. (1928). *Introduction to Prakrit*
+- Woolner, A. C. (1928). *Introduction to Prakrit*
