@@ -1,20 +1,9 @@
-# Sample Prakrit verb roots for batch processing
-# Lines starting with # are comments
-
-# Common verbs
+# One verb root per line, Harvard-Kyoto or Devanagari.
+# Lines starting with # are ignored.
 gam
-bhU
 kar
-pac
-nI
+has
 dA
-
-# Vowel-ending roots
-gami
+ne
 bhU
-karU
-
-# Consonant-ending roots
-gam
-pac
-vas
+पुच्छ्
